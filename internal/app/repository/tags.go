@@ -2,6 +2,7 @@ package repository
 
 import (
 	"github.com/pkg/errors"
+
 	"tochkru-golang/internal/app/datastruct"
 )
 
@@ -11,7 +12,7 @@ func (r *Repository) GetAllTags() (res []datastruct.Tags, err error) {
 }
 
 func (r *Repository) GetTopTags() (res []datastruct.Tags, err error) {
-	//todo select top tags
+	// TODO: select top tags
 	err = r.db.Select(&res, "SELECT id, name FROM tags")
 	return res, errors.Wrap(err, "repository.GetTopTags")
 }

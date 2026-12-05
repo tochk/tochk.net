@@ -4,12 +4,7 @@ import (
 	"embed"
 	"flag"
 	"net/http"
-	"tochkru-golang/internal/app/api"
-	"tochkru-golang/internal/app/config"
-	"tochkru-golang/internal/app/metrics"
-	"tochkru-golang/internal/app/repository"
-	"tochkru-golang/internal/app/service"
-	"tochkru-golang/internal/app/web"
+	"time"
 
 	"github.com/gorilla/mux"
 	"github.com/jmoiron/sqlx"
@@ -17,7 +12,17 @@ import (
 	_ "github.com/lib/pq"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	log "github.com/sirupsen/logrus"
+
+	"tochkru-golang/internal/app/api"
+	"tochkru-golang/internal/app/config"
+	"tochkru-golang/internal/app/metrics"
+	"tochkru-golang/internal/app/repository"
+	"tochkru-golang/internal/app/service"
+	"tochkru-golang/internal/app/web"
 )
+
+// readHeaderTimeout bounds how long a client may take to send request headers.
+const readHeaderTimeout = 10 * time.Second
 
 //go:embed static/*
 var static embed.FS
@@ -39,7 +44,7 @@ func main() {
 		logLevel = log.InfoLevel
 	}
 	log.SetLevel(logLevel)
-	db := sqlx.MustConnect("postgres", cfg.DbUrl)
+	db := sqlx.MustConnect("postgres", cfg.DBURL)
 	log.Info("connected to database")
 
 	repo := repository.New(db)
@@ -55,7 +60,12 @@ func main() {
 		internalRouter.Handle("/metrics", promhttp.Handler()).Methods("GET")
 		internalRouter.HandleFunc("/ready", a.GetReadyHandler).Methods("GET")
 		log.Info("listening internal on: " + cfg.InternalListenAddr)
-		if err := http.ListenAndServe(cfg.InternalListenAddr, internalRouter); err != nil {
+		internalServer := &http.Server{
+			Addr:              cfg.InternalListenAddr,
+			Handler:           internalRouter,
+			ReadHeaderTimeout: readHeaderTimeout,
+		}
+		if err := internalServer.ListenAndServe(); err != nil {
 			panic(err)
 		}
 	}()
@@ -75,7 +85,12 @@ func main() {
 	router.HandleFunc("/team/", w.Wrapper(w.TeamPageHandler)).Methods("GET")
 
 	log.Info("listening on: " + cfg.ListenAddr)
-	if err := http.ListenAndServe(cfg.ListenAddr, router); err != nil {
+	server := &http.Server{
+		Addr:              cfg.ListenAddr,
+		Handler:           router,
+		ReadHeaderTimeout: readHeaderTimeout,
+	}
+	if err := server.ListenAndServe(); err != nil {
 		panic(err)
 	}
 }

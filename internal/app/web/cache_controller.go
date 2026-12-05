@@ -1,9 +1,10 @@
 package web
 
 import (
-	log "github.com/sirupsen/logrus"
 	"sync/atomic"
 	"time"
+
+	log "github.com/sirupsen/logrus"
 )
 
 func (web *Web) GetCachedPage(path string) (string, bool) {
@@ -28,10 +29,7 @@ func (web *Web) SaveCache(path, body string) {
 func (web *Web) PurgeCache() {
 	web.cachePurge.Lock()
 	defer web.cachePurge.Unlock()
-	for {
-		if atomic.LoadInt64(&web.currentRequestsCount) == 0 {
-			break
-		}
+	for atomic.LoadInt64(&web.currentRequestsCount) != 0 {
 		log.Debug("waiting for all requests to be done")
 		time.Sleep(time.Millisecond * 100)
 	}

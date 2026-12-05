@@ -2,6 +2,7 @@ package service
 
 import (
 	"github.com/pkg/errors"
+
 	"tochkru-golang/internal/app/config"
 	"tochkru-golang/internal/app/repository"
 )

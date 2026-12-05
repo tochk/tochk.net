@@ -1,14 +1,16 @@
 package web
 
 import (
-	"github.com/gorilla/mux"
-	"github.com/pkg/errors"
 	"net/http"
 	"strconv"
+
+	"github.com/gorilla/mux"
+	"github.com/pkg/errors"
+
 	"tochkru-golang/internal/app/templates"
 )
 
-func (web *Web) ProjectPageHandler(w http.ResponseWriter, r *http.Request) (string, error) {
+func (web *Web) ProjectPageHandler(_ http.ResponseWriter, r *http.Request) (string, error) {
 	vars := mux.Vars(r)
 	id, err := strconv.Atoi(vars["id"])
 	if err != nil {

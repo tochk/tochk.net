@@ -2,12 +2,14 @@ package web
 
 import (
 	"fmt"
-	log "github.com/sirupsen/logrus"
 	"net/http"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	log "github.com/sirupsen/logrus"
+
 	"tochkru-golang/internal/app/metrics"
 	"tochkru-golang/internal/app/service"
 	"tochkru-golang/internal/app/templates"
@@ -43,7 +45,7 @@ func New(s *service.Service, m *metrics.Metrics, cache bool) *Web {
 func (web *Web) Wrapper(f func(w http.ResponseWriter, r *http.Request) (string, error)) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		web.cachePurge.Lock()
-		//nolint:staticcheck
+		//nolint:staticcheck // SA2001: empty critical section on purpose, blocks while PurgeCache runs
 		web.cachePurge.Unlock()
 		atomic.AddInt64(&web.currentRequestsCount, 1)
 		defer atomic.AddInt64(&web.currentRequestsCount, -1)

@@ -6,35 +6,39 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Linters
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-go@v3.5.0
-        with:
-          go-version: 1.19
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/checkout@v3.3.0
+      - name: Setup Go environment
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
 
       - name: Generate files
         run: make generate
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v3
+        uses: golangci/golangci-lint-action@v9.3.0
         with:
-          version: v1.51.1
+          version: v2.15.0
 
   test:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - name: Setup Go environment
-        uses: actions/setup-go@v3.5.0
-        with:
-          go-version: 1.19
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/checkout@v3.3.0
+      - name: Setup Go environment
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
 
       - name: Generate files
         run: make generate
@@ -48,32 +52,32 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod
     steps:
-    - name: Setup Go environment
-      uses: actions/setup-go@v3.5.0
-      with:
-        go-version: 1.19
+      - uses: actions/checkout@v7.0.1
 
-    - uses: actions/checkout@v3.3.0
-    
-    - name: Generate files
-      run: make generate
+      - name: Setup Go environment
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
 
-    - name: Build ARM binary
-      run: make build-arm
+      - name: Generate files
+        run: make generate
 
-    - name: Deploy to server
-      uses: easingthemes/ssh-deploy@v4.0.5
-      env:
-        SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
-        SOURCE: "bin/*"
-        REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
-        REMOTE_USER: ${{ secrets.REMOTE_USER }}
-        TARGET: ${{ secrets.REMOTE_TARGET }}
+      - name: Build ARM binary
+        run: make build-arm
 
-    - name: Restart service
-      uses: appleboy/ssh-action@v0.1.7
-      with:
-        host: ${{ secrets.REMOTE_HOST }}
-        username: ${{ secrets.REMOTE_USER }}
-        key: ${{ secrets.SERVER_SSH_KEY }}
-        script: sudo systemctl restart tochknet
+      - name: Deploy to server
+        uses: easingthemes/ssh-deploy@v6.0.3
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SOURCE: "bin/*"
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER }}
+          TARGET: ${{ secrets.REMOTE_TARGET }}
+
+      - name: Restart service
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: sudo systemctl restart tochknet

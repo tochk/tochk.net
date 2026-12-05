@@ -1,12 +1,14 @@
 package web
 
 import (
-	"github.com/pkg/errors"
 	"net/http"
+
+	"github.com/pkg/errors"
+
 	"tochkru-golang/internal/app/templates"
 )
 
-func (web *Web) TeamPageHandler(w http.ResponseWriter, r *http.Request) (string, error) {
+func (web *Web) TeamPageHandler(_ http.ResponseWriter, _ *http.Request) (string, error) {
 	topTags, err := web.s.GetTopTags()
 	if err != nil {
 		return "", errors.Wrap(err, "web.ProjectsPageHandler")

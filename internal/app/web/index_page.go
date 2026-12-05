@@ -1,12 +1,14 @@
 package web
 
 import (
-	"github.com/pkg/errors"
 	"net/http"
+
+	"github.com/pkg/errors"
+
 	"tochkru-golang/internal/app/templates"
 )
 
-func (web *Web) IndexPageHandler(w http.ResponseWriter, r *http.Request) (string, error) {
+func (web *Web) IndexPageHandler(_ http.ResponseWriter, _ *http.Request) (string, error) {
 	tags, err := web.s.GetTagsMap()
 	if err != nil {
 		return "", errors.Wrap(err, "web.IndexPageHandler")

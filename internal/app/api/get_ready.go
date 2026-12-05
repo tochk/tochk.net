@@ -2,8 +2,9 @@ package api
 
 import (
 	"encoding/json"
-	log "github.com/sirupsen/logrus"
 	"net/http"
+
+	log "github.com/sirupsen/logrus"
 )
 
 type GetReadyResponse struct {
@@ -11,9 +12,9 @@ type GetReadyResponse struct {
 	Service string `json:"service"`
 }
 
-func (a *Api) GetReadyHandler(w http.ResponseWriter, r *http.Request) {
+func (a *API) GetReadyHandler(w http.ResponseWriter, _ *http.Request) {
 	if err := a.s.Ready(); err != nil {
-		w.WriteHeader(500)
+		w.WriteHeader(http.StatusInternalServerError)
 		log.Error("error on /ready: ", err)
 		data, err := json.Marshal(GetReadyResponse{
 			Status:  "error",

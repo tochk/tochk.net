@@ -5,13 +5,13 @@ import (
 	"tochkru-golang/internal/app/service"
 )
 
-type Api struct {
+type API struct {
 	s *service.Service
 	m *metrics.Metrics
 }
 
-func New(s *service.Service, m *metrics.Metrics) *Api {
-	return &Api{
+func New(s *service.Service, m *metrics.Metrics) *API {
+	return &API{
 		s: s,
 		m: m,
 	}
